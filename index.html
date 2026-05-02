@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Naufal Bintang — UI/UX & Web Dev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --border: rgba(255,255,255,0.07);
+      --accent: #c8f04a;
+      --accent-dim: rgba(200, 240, 74, 0.12);
+      --text: #e8e8e8;
+      --text-muted: #666;
+      --text-subtle: #444;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    .cursor {
+      position: fixed; top: 0; left: 0;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-ring {
+      position: fixed; top: 0; left: 0;
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(200,240,74,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94), width 0.3s, height 0.3s, border-color 0.3s;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-ring.hovered {
+      width: 60px; height: 60px;
+      border-color: var(--accent);
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* Layout */
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 40px; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 24px 0;
+      backdrop-filter: blur(12px);
+      background: rgba(10,10,10,0.8);
+      border-bottom: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+    .nav-inner {
+      max-width: 1160px; margin: 0 auto; padding: 0 40px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--accent);
+      color: #0a0a0a;
+      padding: 9px 22px;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      font-family: var(--font-display);
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.85; transform: scale(1.03); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 120px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(200,240,74,0.2);
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.7); }
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+    }
+    .hero h1 .line { display: block; overflow: hidden; }
+    .hero h1 .highlight { color: var(--accent); }
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.75;
+      margin-bottom: 40px;
+      max-width: 440px;
+    }
+    .hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0a0a;
+      padding: 14px 30px;
+      border-radius: 100px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(200,240,74,0.25); }
+    .btn-secondary {
+      color: var(--text);
+      padding: 14px 30px;
+      border-radius: 100px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.03); }
+
+    /* Hero Visual */
+    .hero-visual {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+    }
+    .hero-card-img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: linear-gradient(160deg, #1a1a1a 0%, #111 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card-img::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 60% 30%, rgba(200,240,74,0.08) 0%, transparent 60%);
+    }
+    .avatar-placeholder {
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e2a0a, #2a3a10);
+      border: 2px solid rgba(200,240,74,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+    }
+    .placeholder-label {
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(200,240,74,0.1);
+      border: 1px dashed rgba(200,240,74,0.3);
+      color: var(--accent);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      padding: 5px 12px;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+    .hero-card-info {
+      padding: 20px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .hero-card-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .hero-card-role {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .availability-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(200,240,74,0.08);
+      border: 1px solid rgba(200,240,74,0.15);
+      padding: 6px 12px;
+      border-radius: 100px;
+      font-size: 0.7rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .availability-badge::before {
+      content: ''; width: 5px; height: 5px;
+      background: var(--accent); border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    /* Floating stats */
+    .stat-card {
+      position: absolute;
+      background: rgba(17,17,17,0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+    .stat-card-1 { top: 60px; left: -70px; }
+    .stat-card-2 { bottom: 100px; right: -60px; }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat-label { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Section styles */
+    section { padding: 100px 0; }
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .section-tag::before {
+      content: ''; width: 24px; height: 1px; background: var(--accent);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      max-width: 520px;
+      line-height: 1.75;
+      font-size: 0.95rem;
+    }
+
+    /* ABOUT */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 40px;
+    }
+    .about-stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .about-stat-box .num {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .about-stat-box .label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Skills */
+    .skills-side { display: flex; flex-direction: column; gap: 20px; }
+    .skill-group-title {
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+      margin-bottom: 12px;
+    }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-tag {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .skill-tag:hover {
+      border-color: rgba(200,240,74,0.3);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .skill-tag.accent {
+      border-color: rgba(200,240,74,0.2);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* PROJECTS */
+    .projects-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 48px;
+    }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+      position: relative;
+      group: true;
+    }
+    .project-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(200,240,74,0.2);
+    }
+    .project-card.featured {
+      grid-column: span 2;
+    }
+    .project-img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: linear-gradient(135deg, #141414, #1a1a1a);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .project-card.featured .project-img { aspect-ratio: 16/8; }
+    .project-img-placeholder {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: var(--text-subtle);
+      text-align: center;
+      padding: 12px 20px;
+      border: 1px dashed var(--text-subtle);
+      border-radius: 8px;
+    }
+    .project-glow {
+      position: absolute; inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .project-card:hover .project-glow { opacity: 1; }
+    .project-info { padding: 22px; }
+    .project-category {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .project-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .project-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .project-links { display: flex; gap: 10px; }
+    .project-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .project-link:hover {
+      color: var(--accent);
+      border-color: rgba(200,240,74,0.3);
+      background: var(--accent-dim);
+    }
+    .project-tech { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tech-pill {
+      font-size: 0.65rem;
+      letter-spacing: 0.05em;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 100px;
+      color: var(--text-subtle);
+    }
+
+    /* EXPERIENCE */
+    .experience-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      margin-top: 60px;
+    }
+    .timeline { position: relative; }
+    .timeline-item {
+      padding: 0 0 36px 28px;
+      border-left: 1px solid var(--border);
+      position: relative;
+    }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-dot {
+      position: absolute;
+      left: -5px; top: 4px;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+    }
+    .timeline-date {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .timeline-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .timeline-org {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .timeline-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* Certifications */
+    .cert-list { display: flex; flex-direction: column; gap: 12px; }
+    .cert-item {
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      transition: border-color 0.2s;
+    }
+    .cert-item:hover { border-color: rgba(200,240,74,0.2); }
+    .cert-icon {
+      width: 36px; height: 36px;
+      background: var(--accent-dim);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .cert-name {
+      font-size: 0.82rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .cert-issuer {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* CONTACT */
+    .contact-section {
+      padding: 100px 0;
+      position: relative;
+    }
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 72px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .contact-card::before {
+      content: '';
+      position: absolute;
+      top: -100px; left: 50%; transform: translateX(-50%);
+      width: 400px; height: 300px;
+      background: radial-gradient(circle, rgba(200,240,74,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .contact-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .contact-desc {
+      color: var(--text-muted);
+      margin-bottom: 40px;
+      max-width: 440px;
+      margin-left: auto; margin-right: auto;
+      line-height: 1.75;
+    }
+    .contact-links {
+      display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+    }
+    .contact-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      padding: 12px 22px;
+      border-radius: 100px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .contact-link:hover {
+      background: var(--accent-dim);
+      border-color: rgba(200,240,74,0.3);
+      color: var(--accent);
+    }
+    .contact-link.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0a0a0a;
+      font-weight: 700;
+      font-family: var(--font-display);
+    }
+    .contact-link.primary:hover {
+      background: #d4f55a;
+      border-color: #d4f55a;
+      color: #0a0a0a;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+    }
+    .footer-inner {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-copy {
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+    }
+    .footer-love {
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+    }
+    .footer-love span { color: var(--accent); }
+
+    /* Divider */
+    hr.section-line {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* Background accent */
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(80px);
+    }
+    .orb-1 {
+      width: 500px; height: 500px;
+      background: rgba(200,240,74,0.04);
+      top: -100px; right: -100px;
+    }
+    .orb-2 {
+      width: 300px; height: 300px;
+      background: rgba(200,240,74,0.03);
+      bottom: 50px; left: 0;
+    }
+
+    /* Marquee */
+    .marquee-section {
+      padding: 32px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .marquee-track {
+      display: flex; gap: 48px; width: max-content;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-item {
+      display: flex; align-items: center; gap: 12px;
+      white-space: nowrap;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+    }
+    .marquee-item .dot { color: var(--accent); font-size: 1.2rem; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .cert-icon svg { display: block; }
+    .contact-link svg { flex-shrink: 0; }
+    .project-link svg { flex-shrink: 0; }
+    .project-link { align-items: center; }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .container { padding: 0 24px; }
+      .nav-inner { padding: 0 24px; }
+      .nav-links { display: none; }
+      .hero-grid, .about-grid, .experience-grid { grid-template-columns: 1fr; gap: 48px; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .project-card.featured { grid-column: span 1; }
+      .stat-card { display: none; }
+      .contact-card { padding: 40px 24px; }
+      .footer-inner { flex-direction: column; gap: 12px; text-align: center; }
+      body { cursor: auto; }
+      .cursor, .cursor-ring { display: none; }
+      .about-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">nb<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=naufalbintangpradana@gmail.com" class="nav-cta">Let's Talk <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+  </div>
+</nav>
+
+<!-- MARQUEE -->
+<div class="marquee-section" style="margin-top: 73px;">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> UI/UX Design</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> Full-Stack Development</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> React</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> Figma</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> User Research</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> Prototyping</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> HTML & CSS</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> Node.js</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> UI/UX Design</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> Full-Stack Development</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> React</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> Figma</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> User Research</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> Prototyping</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> HTML & CSS</span>
+    <span class="marquee-item"><span class="dot"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="#c8f04a"/></svg></span> Node.js</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <div class="hero-eyebrow">Available for Work</div>
+        <h1>
+          <span class="line">Designing &amp;</span>
+          <span class="line">Building <span class="highlight">Digital</span></span>
+          <span class="line">Experiences</span>
+        </h1>
+        <p class="hero-desc">
+          Hi, I'm Naufal — a UI/UX Designer and Full-Stack Web Developer based in Bekasi, Indonesia. 
+          I craft intuitive interfaces and bring them to life with clean, purposeful code.
+        </p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn-primary">View My Work <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></a>
+          <a href="#contact" class="btn-secondary">Get in Touch</a>
+        </div>
+      </div>
+      <div class="hero-visual reveal">
+        <div class="stat-card stat-card-1 reveal reveal-delay-2">
+          <div class="stat-num">3.84</div>
+          <div class="stat-label">Current GPA</div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-img">
+            <!-- PLACEHOLDER: Replace with your actual photo -->
+            <div class="avatar-placeholder">
+              <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="rgba(200,240,74,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="placeholder-label">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;margin-right:4px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              ADD YOUR PHOTO HERE
+            </div>
+          </div>
+          <div class="hero-card-info">
+            <div>
+              <div class="hero-card-name">Naufal Bintang</div>
+              <div class="hero-card-role">UI/UX · Full-Stack Dev</div>
+            </div>
+            <div class="availability-badge">Open to Work</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card-2 reveal reveal-delay-3">
+          <div class="stat-num">4+</div>
+          <div class="stat-label">Projects Done</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div>
+        <div class="section-tag">About Me</div>
+        <h2 class="section-title reveal">Who I Am &amp;<br>What I Do</h2>
+        <p class="section-desc reveal reveal-delay-1">
+          Semester 4 student at <strong style="color: var(--text)">Politeknik Negeri Jakarta</strong> (D4 Teknik Informatika), 
+          passionate about the intersection of design and technology. I bridge the gap between beautiful interfaces and solid engineering.
+        </p>
+        <p class="section-desc reveal reveal-delay-2" style="margin-top: 16px;">
+          Currently enrolled in <strong style="color: var(--text)">Coding Camp powered by DBS Foundation</strong> (900+ hours), 
+          deepening expertise in Full-Stack web development alongside a multidisciplinary team of engineers and data scientists.
+        </p>
+        <div class="about-stats reveal reveal-delay-3">
+          <div class="about-stat-box">
+            <div class="num">3.84</div>
+            <div class="label">GPA / 4.00</div>
+          </div>
+          <div class="about-stat-box">
+            <div class="num">900+</div>
+            <div class="label">Hours of Training</div>
+          </div>
+          <div class="about-stat-box">
+            <div class="num">4+</div>
+            <div class="label">Projects</div>
+          </div>
+          <div class="about-stat-box">
+            <div class="num">6</div>
+            <div class="label">Certifications</div>
+          </div>
+        </div>
+      </div>
+      <div class="skills-side reveal reveal-delay-1">
+        <div>
+          <div class="skill-group-title">Design</div>
+          <div class="skill-tags">
+            <span class="skill-tag accent">UI/UX Design</span>
+            <span class="skill-tag accent">Figma</span>
+            <span class="skill-tag">Wireframing</span>
+            <span class="skill-tag">Prototyping</span>
+            <span class="skill-tag">User Research</span>
+            <span class="skill-tag">Design Handoff</span>
+            <span class="skill-tag">High-Fidelity Design</span>
+          </div>
+        </div>
+        <div>
+          <div class="skill-group-title" style="margin-top: 24px;">Development</div>
+          <div class="skill-tags">
+            <span class="skill-tag accent">React</span>
+            <span class="skill-tag accent">JavaScript</span>
+            <span class="skill-tag">HTML</span>
+            <span class="skill-tag">CSS</span>
+            <span class="skill-tag">Tailwind CSS</span>
+            <span class="skill-tag">PHP</span>
+            <span class="skill-tag">MySQL</span>
+            <span class="skill-tag">Git & GitHub</span>
+            <span class="skill-tag">Node.js</span>
+          </div>
+        </div>
+        <div>
+          <div class="skill-group-title" style="margin-top: 24px;">Soft Skills</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Communication</span>
+            <span class="skill-tag">Leadership</span>
+            <span class="skill-tag">Team Collaboration</span>
+            <span class="skill-tag">Problem Solving</span>
+            <span class="skill-tag">Project Management</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="projects-header">
+      <div>
+        <div class="section-tag">Portfolio</div>
+        <h2 class="section-title reveal">Selected Work</h2>
+      </div>
+      <p class="section-desc reveal" style="text-align: right; margin: 0; max-width: 260px; font-size: 0.85rem;">
+        A collection of design and development projects I've worked on.
+      </p>
+    </div>
+
+    <div class="projects-grid">
+
+      <!-- Project 1: SIMARU -->
+      <div class="project-card featured reveal">
+        <div class="project-img">
+          <div class="project-glow" style="background: radial-gradient(circle at 40% 50%, rgba(200,240,74,0.06), transparent 60%)"></div>
+          <!-- PLACEHOLDER: Add screenshot of SIMARU design -->
+          <div class="project-img-placeholder">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            <div>ADD SIMARU DESIGN SCREENSHOT</div>
+            <span style="font-size:0.6rem; margin-top:4px; display:block; opacity:0.5">Figma prototype / UI screenshot recommended</span>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-category">UI/UX Design · Lead Designer</div>
+          <div class="project-title">SIMARU — Library Room Booking System</div>
+          <div class="project-desc">End-to-end product design from User Flow → Wireframe → Interactive Prototype. Designed an intuitive admin dashboard and streamlined room scheduling experience.</div>
+          <div class="project-tech">
+            <span class="tech-pill">Figma</span>
+            <span class="tech-pill">Prototyping</span>
+            <span class="tech-pill">User Flow</span>
+            <span class="tech-pill">Design Handoff</span>
+          </div>
+          <div class="project-links">
+            <a href="#" class="project-link"><!-- PLACEHOLDER: Replace # with your Figma link -->
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/></svg>
+              View in Figma
+            </a>
+            <a href="#" class="project-link">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              Case Study
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 2: Art Explorer -->
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-img">
+          <div class="project-glow" style="background: radial-gradient(circle at 60% 40%, rgba(200,240,74,0.05), transparent 60%)"></div>
+          <!-- PLACEHOLDER: Add Art Explorer screenshot -->
+          <div class="project-img-placeholder">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <div>ADD ART EXPLORER SCREENSHOT</div>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-category">UI/UX + Frontend</div>
+          <div class="project-title">Art Explorer / Website Museum</div>
+          <div class="project-desc">High-fidelity interface designed in Figma and implemented as a responsive website using HTML & CSS with AI-assisted development.</div>
+          <div class="project-tech">
+            <span class="tech-pill">Figma</span>
+            <span class="tech-pill">HTML</span>
+            <span class="tech-pill">CSS</span>
+          </div>
+          <div class="project-links">
+            <a href="#" class="project-link"><!-- PLACEHOLDER: Add GitHub/live link -->
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Live Site
+            </a>
+            <a href="#" class="project-link">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 3: ItechnoCup -->
+      <div class="project-card reveal reveal-delay-2">
+        <div class="project-img">
+          <div class="project-glow" style="background: radial-gradient(circle at 50% 40%, rgba(200,240,74,0.05), transparent 60%)"></div>
+          <!-- PLACEHOLDER: Add ItechnoCup design screenshot -->
+          <div class="project-img-placeholder">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+            <div>ADD ITECHNOCUP DESIGN SCREENSHOT</div>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-category">UI/UX Design · Event</div>
+          <div class="project-title">ItechnoCup — National IT Competition</div>
+          <div class="project-desc">Designed the landing page and registration flow for a national IT competition event, coordinating with the events team for brand alignment.</div>
+          <div class="project-tech">
+            <span class="tech-pill">Figma</span>
+            <span class="tech-pill">High-Fidelity</span>
+            <span class="tech-pill">Branding</span>
+          </div>
+          <div class="project-links">
+            <a href="#" class="project-link"><!-- PLACEHOLDER: Add Figma link -->
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/></svg>
+              View Design
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 4: DBS Capstone (Placeholder) -->
+      <div class="project-card reveal reveal-delay-3">
+        <div class="project-img">
+          <div class="project-glow" style="background: radial-gradient(circle at 40% 60%, rgba(200,240,74,0.05), transparent 60%)"></div>
+          <!-- PLACEHOLDER: Add capstone project screenshot when done -->
+          <div class="project-img-placeholder">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12 19.79 19.79 0 0 1 1.08 3.38 2 2 0 0 1 3.05 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16z"/></svg>
+            <div>ADD DBS CAPSTONE PROJECT SCREENSHOT</div>
+            <span style="font-size:0.6rem; margin-top:4px; display:block; opacity:0.5">Coming Soon</span>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-category">Full-Stack · Capstone</div>
+          <div class="project-title">DBS Foundation Capstone Project</div>
+          <div class="project-desc"><!-- PLACEHOLDER: Add capstone project description once completed --> Real-world problem-solving capstone, built in a team of 6 across Full-Stack, AI Engineering, and Data Science tracks.</div>
+          <div class="project-tech">
+            <span class="tech-pill">React</span>
+            <span class="tech-pill">Node.js</span>
+            <span class="tech-pill">MySQL</span>
+            <span class="tech-pill">Full-Stack</span>
+          </div>
+          <div class="project-links">
+            <a href="#" class="project-link">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Coming Soon
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="section-tag">Background</div>
+    <h2 class="section-title reveal">Experience &amp;<br>Education</h2>
+    <div class="experience-grid">
+      <!-- Timeline -->
+      <div>
+        <div class="skill-group-title" style="margin-bottom: 24px;">Experience</div>
+        <div class="timeline">
+          <div class="timeline-item reveal">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">2025 — Present</div>
+            <div class="timeline-title">Full-Stack Web Developer</div>
+            <div class="timeline-org">Coding Camp powered by DBS Foundation · Bekasi</div>
+            <div class="timeline-desc">900+ hours intensive training. Full-Stack learning path covering front-end, back-end, and end-to-end web apps. Weekly mentoring sessions, soft skills workshops, and financial literacy with Bank DBS Indonesia practitioners.</div>
+          </div>
+          <div class="timeline-item reveal reveal-delay-1">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">2024</div>
+            <div class="timeline-title">UI/UX Designer</div>
+            <div class="timeline-org">ItechnoCup — National IT Competition · Bekasi</div>
+            <div class="timeline-desc">Designed landing page and registration flow. Coordinated with events team for brand alignment. Delivered high-fidelity designs ready for developer handoff.</div>
+          </div>
+          <div class="timeline-item reveal reveal-delay-2">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">2024</div>
+            <div class="timeline-title">Lead UI/UX Designer</div>
+            <div class="timeline-org">SIMARU — Library System · Politeknik Negeri Jakarta</div>
+            <div class="timeline-desc">Led full product design cycle: User Flow → Wireframe → Interactive Prototype. Intensive design handoff collaboration with frontend team.</div>
+          </div>
+        </div>
+      </div>
+      <!-- Certifications & Education -->
+      <div>
+        <div class="skill-group-title" style="margin-bottom: 24px;">Education</div>
+        <div class="timeline" style="margin-bottom: 40px;">
+          <div class="timeline-item reveal">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">2024 — Present</div>
+            <div class="timeline-title">D4 Teknik Informatika</div>
+            <div class="timeline-org">Politeknik Negeri Jakarta · GPA: 3.84/4.00</div>
+            <div class="timeline-desc">Relevant courses: UI/UX Design, Web Programming, Databases, Algorithms, IT Project Management.</div>
+          </div>
+          <div class="timeline-item reveal reveal-delay-1">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">2020 — 2023</div>
+            <div class="timeline-title">Teknik Komputer dan Jaringan</div>
+            <div class="timeline-org">SMK Karya Bahana Mandiri</div>
+            <div class="timeline-desc">Graduated with strong vocational competency scores in computer networks and hardware troubleshooting.</div>
+          </div>
+        </div>
+        <div class="skill-group-title" style="margin-bottom: 16px;">Certifications</div>
+        <div class="cert-list">
+          <div class="cert-item reveal">
+            <div class="cert-icon">
+              <!-- React icon -->
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" opacity="0"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(120 12 12)"/></svg>
+            </div>
+            <div>
+              <div class="cert-name">Belajar Membuat Aplikasi Web dengan React</div>
+              <div class="cert-issuer">Dicoding · 2025</div>
+            </div>
+          </div>
+          <div class="cert-item reveal reveal-delay-1">
+            <div class="cert-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(120 12 12)"/></svg>
+            </div>
+            <div>
+              <div class="cert-name">Belajar Fundamental Aplikasi Web dengan React</div>
+              <div class="cert-issuer">Dicoding · 2025</div>
+            </div>
+          </div>
+          <div class="cert-item reveal reveal-delay-2">
+            <div class="cert-icon">
+              <!-- JS/code icon -->
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <div>
+              <div class="cert-name">Belajar Back-End Pemula dengan JavaScript</div>
+              <div class="cert-issuer">Dicoding · 2025</div>
+            </div>
+          </div>
+          <div class="cert-item reveal reveal-delay-3">
+            <div class="cert-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <div>
+              <div class="cert-name">Belajar Fundamental Back-End dengan JavaScript</div>
+              <div class="cert-issuer">Dicoding · 2025</div>
+            </div>
+          </div>
+          <div class="cert-item reveal">
+            <div class="cert-icon">
+              <!-- Cloud icon -->
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            </div>
+            <div>
+              <div class="cert-name">Belajar Dasar Cloud dan Gen AI di AWS</div>
+              <div class="cert-issuer">Dicoding · 2025</div>
+            </div>
+          </div>
+          <div class="cert-item reveal reveal-delay-1">
+            <div class="cert-icon">
+              <!-- Globe / web icon -->
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <div>
+              <div class="cert-name">Belajar Membuat Front-End Web untuk Pemula</div>
+              <div class="cert-issuer">Dicoding · 2025</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="container">
+    <div class="contact-card reveal">
+      <div class="section-tag" style="justify-content: center; margin-bottom: 16px;">Contact</div>
+      <h2 class="contact-title">Let's Build Something<br><span style="color: var(--accent)">Together</span></h2>
+      <p class="contact-desc">
+        Looking for a designer who codes, or a developer who thinks in pixels? 
+        I'm open to internships, freelance work, and exciting collaborations.
+      </p>
+      <div class="contact-links">
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=naufalbintangpradana@gmail.com" class="contact-link primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          naufalbintangpradana@gmail.com
+        </a>
+        <a href="https://www.linkedin.com/in/naufal-bintang-pradana-himawan/" class="contact-link"><!-- PLACEHOLDER: Replace # with your LinkedIn URL -->
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          LinkedIn
+        </a>
+        <a href="https://github.com/naufalbintang" class="contact-link"><!-- PLACEHOLDER: Replace # with your GitHub URL -->
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-copy">© 2025 Naufal Bintang Pradana Himawan. All rights reserved.</div>
+      <div class="footer-love">Made with <span><svg width="12" height="12" viewBox="0 0 24 24" fill="#c8f04a" stroke="#c8f04a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span> in Bekasi, Indonesia</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.12;
+    ringY += (mouseY - ringY) * 0.12;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .project-card, .cert-item, .skill-tag').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hovered'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+  });
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Nav scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('nav');
+    if (window.scrollY > 60) {
+      nav.style.padding = '16px 0';
+    } else {
+      nav.style.padding = '24px 0';
+    }
+  });
+</script>
+
+</body>
+</html>
